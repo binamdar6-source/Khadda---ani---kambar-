@@ -129,3 +129,76 @@ $('export').onclick=async()=>{try{await navigator.clipboard.writeText(report());
 update();
 </script>
 </body></html>
+
+<!-- SMART IMPACT SENSOR -->
+<div id="impact-panel" style="
+  background:#101820;
+  color:#fff;
+  padding:20px;
+  margin:15px;
+  border:1px solid #35ff9b;
+  border-radius:16px;
+  text-align:center;
+  font-family:Arial,sans-serif;">
+  
+  <div style="color:#35ff9b;font-size:13px;letter-spacing:2px;">
+    SMART IMPACT SYSTEM
+  </div>
+
+  <h2 id="impact-status">SENSOR STANDBY</h2>
+  <div id="impact-value" style="font-size:36px;font-weight:bold;">
+    0.00
+  </div>
+  <p>Impact Detection Level</p>
+
+  <button onclick="startImpactSensor()" style="
+    background:#35ff9b;
+    color:#07120c;
+    border:0;
+    padding:13px 25px;
+    border-radius:8px;
+    font-weight:bold;">
+    ACTIVATE SENSOR
+  </button>
+</div>
+
+<script>
+async function startImpactSensor() {
+  const status = document.getElementById("impact-status");
+  const value = document.getElementById("impact-value");
+
+  if (typeof DeviceMotionEvent === "undefined") {
+    status.innerText = "SENSOR NOT SUPPORTED";
+    return;
+  }
+
+  if (typeof DeviceMotionEvent.requestPermission === "function") {
+    try {
+      const permission =
+        await DeviceMotionEvent.requestPermission();
+      if (permission !== "granted") {
+        status.innerText = "PERMISSION DENIED";
+        return;
+      }
+    } catch (e) {
+      status.innerText = "SENSOR ERROR";
+      return;
+    }
+  }
+
+  window.addEventListener("devicemotion", function(event) {
+    const a = event.accelerationIncludingGravity;
+    if (!a || a.x === null || a.y === null || a.z === null) return;
+
+    const magnitude = Math.sqrt(
+      a.x*a.x + a.y*a.y + a.z*a.z
+    );
+
+    value.innerText = magnitude.toFixed(2);
+
+    status.innerText = "SENSOR ACTIVE";
+  });
+
+  status.innerText = "SENSOR ACTIVE";
+}
+</script>
