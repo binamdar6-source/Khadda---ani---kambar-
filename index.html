@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>खड्डा! — Spine Shock</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#0b1020;--card:#151d32;--muted:#aab4ca;--lime:#c7ff4a;--red:#ff5263;--orange:#ffb547}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#263454,var(--bg) 55%);color:#f7f8fc;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+main{max-width:520px;margin:auto;padding:18px 16px 34px}
+header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 18px}
+.logo{font-weight:950;letter-spacing:.5px;font-size:21px}.tag{font-size:11px;color:var(--lime);border:1px solid #52662d;padding:5px 9px;border-radius:99px}
+.hero{background:linear-gradient(135deg,#283957,#172238);border:1px solid #354563;border-radius:24px;padding:18px;overflow:hidden}
+h1{font-size:30px;line-height:1.12;margin:0 0 7px}h1 span{color:var(--lime)}.sub{color:var(--muted);font-size:13px;margin:0}
+.meter{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.stat{background:#0d1528;border-radius:16px;padding:13px}.num{font-size:29px;font-weight:900;color:var(--lime);font-variant-numeric:tabular-nums}.lbl{font-size:11px;color:var(--muted)}
+.panel{background:var(--card);border:1px solid #27334d;border-radius:22px;padding:16px;margin-top:14px}
+.spine-wrap{display:flex;align-items:center;justify-content:center;min-height:205px;position:relative}
+.spine{font-size:104px;filter:drop-shadow(0 8px 18px #0008);transform-origin:center;transition:transform .15s}
+.spine.hit{animation:jolt .42s ease-in-out}
+@keyframes jolt{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-13px) rotate(-8deg)}45%{transform:translateX(12px) rotate(7deg)}70%{transform:translateX(-7px) rotate(-4deg)}}
+.bubble{position:absolute;right:4px;top:10px;background:#2c2030;color:#ffb7bf;border:1px solid #75404b;padding:8px 10px;border-radius:13px;font-size:12px;max-width:145px}
+.status{font-weight:800;font-size:18px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:5px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+button{border:0;border-radius:15px;padding:15px 12px;font-size:15px;font-weight:850;cursor:pointer}
+.primary{background:var(--lime);color:#121a0a}.secondary{background:#2a3650;color:#fff;border:1px solid #43516c}
+button:disabled{opacity:.4}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.pill{font-size:11px;padding:5px 9px;border-radius:99px;background:#26334c;color:#c9d5ed}
+.bar{height:10px;background:#293650;border-radius:99px;overflow:hidden;margin-top:10px}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--orange),var(--red));transition:width .3s}
+small,.fine{color:var(--muted);font-size:11px;line-height:1.5}
+.log{display:flex;flex-direction:column;gap:8px;margin-top:12px}.event{display:flex;justify-content:space-between;background:#0e172a;border-radius:12px;padding:10px 12px;font-size:12px}
+.disclaimer{border-left:3px solid var(--orange);padding-left:10px;margin-top:14px}
+footer{text-align:center;color:#71809b;font-size:10px;margin-top:18px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#f7f8fc;color:#111827;padding:11px 15px;border-radius:12px;font-size:13px;font-weight:700;display:none;max-width:90%;z-index:9}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">🏍️ खड्डा<span style="color:var(--lime)">!</span></div><div class="tag">FUN PROTOTYPE · v0.1</div></header>
+<section class="hero">
+  <h1>रस्ता खड्ड्यांचा.<br><span>धक्के मणक्याला?</span></h1>
+  <p class="sub">तुमच्या प्रवासातील अचानक धक्के मोजा. मणक्याची मजेशीर प्रतिक्रिया पाहा!</p>
+  <div class="meter">
+    <div class="stat"><div class="num" id="count">0</div><div class="lbl">नोंदवलेले धक्के</div></div>
+    <div class="stat"><div class="num" id="distance">0.0</div><div class="lbl">प्रवास वेळ (मिनिटे)</div></div>
+  </div>
+</section>
+<section class="panel">
+ <div class="row"><b>तुमचा मणका LIVE</b><span class="pill" id="mode">डेमो मोड</span></div>
+ <div class="spine-wrap"><div class="spine" id="spine">🦴</div><div class="bubble" id="bubble">मला अजून धक्का बसलेला नाही!</div></div>
+ <div class="status" id="status">मणका आरामात आहे 😎</div>
+ <div class="hint" id="hint">डेमो धक्का देऊन पाहा किंवा सेन्सर सुरू करा. ही मजेशीर शैक्षणिक प्रतिकृती आहे.</div>
+ <div class="bar"><div class="fill" id="fill"></div></div>
+ <div class="actions">
+  <button class="primary" id="start">▶ सेन्सर सुरू करा</button>
+  <button class="secondary" id="demo">💥 डेमो खड्डा</button>
+ </div>
+ <div class="actions">
+  <button class="secondary" id="stop" disabled>■ थांबवा</button>
+  <button class="secondary" id="reset">↻ रीसेट</button>
+ </div>
+</section>
+<section class="panel">
+ <div class="row"><b>आजचा धक्का-हिशेब</b><span class="pill" id="level">शांत प्रवास</span></div>
+ <div class="log" id="log"><div class="event"><span>अजून धक्के नाहीत</span><span>—</span></div></div>
+ <p class="fine" style="margin-bottom:0">मोबाईलचा accelerometer अचानक हालचाल ओळखतो. खड्डा, ब्रेक, फोन हलणे किंवा इतर कंपन यांमुळेही नोंद होऊ शकते.</p>
+ <div class="actions"><button class="primary" id="share">📲 रिपोर्ट शेअर करा</button><button class="secondary" id="export">⬇ रिपोर्ट कॉपी करा</button></div>
+</section>
+<div class="disclaimer fine"><b>महत्त्वाची सूचना:</b> हा मनोरंजन/जनजागृतीसाठीचा प्रयोग आहे. सेन्सरमधील धक्क्यांवरून मणक्याला इजा झाली, किती दाब पडला किंवा वैद्यकीय धोका किती आहे हे ठरवता येत नाही. गाडी चालवताना स्क्रीन पाहू नका. फोन सुरक्षित माउंटमध्येच ठेवा.</div>
+<footer>खड्डा! · पहिला मोफत प्रोटोटाइप · फोनचा सेन्सर परवानगी दिल्यावरच वापरला जातो</footer>
+</main><div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let impacts=0, active=false, startedAt=0, timer=null, lastHit=0, events=[], listener=null, lastMag=0;
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2400)}
+function update(){
+ $('count').textContent=impacts;
+ $('distance').textContent=active?((Date.now()-startedAt)/60000).toFixed(1):((startedAt?Date.now()-startedAt:0)/60000).toFixed(1);
+ const pct=Math.min(100,impacts*8);$('fill').style.width=pct+'%';
+ $('level').textContent=impacts===0?'शांत प्रवास':impacts<5?'हलके धक्के':impacts<12?'धक्के वाढतायत':'खड्डेच खड्डे!';
+}
+function hit(kind='सेन्सर',strength=1){
+ const now=Date.now();if(now-lastHit<650)return;lastHit=now;impacts++;
+ const labels=[
+  ['अरेरे!','मणका म्हणतोय: रस्ता बघा रे बाबा! 😵'],
+  ['काय धक्का होता!','कंबर म्हणते: सस्पेन्शन कुठे आहे? 😭'],
+  ['खड्डा की भूकंप?','मणक्याची छोटीशी तक्रार नोंदवली! 🫨'],
+  ['बस्स करा!','माझ्या मणक्याला सुट्टी द्या! 🦴']
+ ];
+ const item=labels[Math.min(3,Math.floor(Math.random()*labels.length))];
+ $('status').textContent=item[0];$('hint').textContent=item[1]+' (हा विनोदी प्रतिसाद आहे; इजेचे निदान नाही.)';
+ $('bubble').textContent=item[1];$('spine').classList.remove('hit');void $('spine').offsetWidth;$('spine').classList.add('hit');
+ events.unshift({time:new Date().toLocaleTimeString('mr-IN',{hour:'2-digit',minute:'2-digit'}),kind});
+ events=events.slice(0,6);renderLog();update();
+}
+function renderLog(){
+ $('log').innerHTML=events.length?events.map(e=>`<div class="event"><span>💥 ${e.kind}</span><b>${e.time}</b></div>`).join(''):'<div class="event"><span>अजून धक्के नाहीत</span><span>—</span></div>';
+}
+function stop(){
+ if(listener)window.removeEventListener('devicemotion',listener);
+ listener=null;active=false;clearInterval(timer);
+ $('start').disabled=false;$('stop').disabled=true;$('mode').textContent='डेमो मोड';update();
+}
+async function start(){
+ if(!('DeviceMotionEvent' in window)){toast('या फोन/ब्राउझरमध्ये motion sensor उपलब्ध नाही. डेमो वापरा.');return}
+ try{
+  if(typeof DeviceMotionEvent.requestPermission==='function'){
+   const p=await DeviceMotionEvent.requestPermission();if(p!=='granted'){toast('सेन्सर परवानगी मिळाली नाही.');return}
+  }
+  startedAt=Date.now();active=true;$('start').disabled=true;$('stop').disabled=false;$('mode').textContent='सेन्सर LIVE';
+  listener=e=>{
+   const a=e.accelerationIncludingGravity;if(!a)return;
+   const mag=Math.sqrt((a.x||0)**2+(a.y||0)**2+(a.z||0)**2);
+   const delta=Math.abs(mag-lastMag);lastMag=mag;
+   // Heuristic only: a sudden change in acceleration magnitude, not pothole or injury detection.
+   if(delta>13)hit('अचानक हालचाल');
+  };
+  window.addEventListener('devicemotion',listener);
+  timer=setInterval(update,1000);toast('सेन्सर सुरू! फोन सुरक्षित माउंटमध्ये ठेवा.');
+ }catch(err){toast('सेन्सर सुरू झाला नाही. डेमो मोड वापरा.')}
+}
+function report(){return `🏍️ खड्डा! — माझा धक्का रिपोर्ट\nनोंदवलेले अचानक धक्के: ${impacts}\nप्रवास वेळ: ${$('distance').textContent} मिनिटे\n#खड्डा #RoadSafety\nटीप: हा accelerometer-आधारित अंदाज आहे; खड्डा किंवा मणक्याच्या दुखापतीचे निदान नाही.`}
+$('start').onclick=start;$('stop').onclick=stop;$('demo').onclick=()=>hit('डेमो खड्डा');
+$('reset').onclick=()=>{stop();impacts=0;events=[];startedAt=0;lastMag=0;$('status').textContent='मणका आरामात आहे 😎';$('hint').textContent='डेमो धक्का देऊन पाहा किंवा सेन्सर सुरू करा.';$('bubble').textContent='मला अजून धक्का बसलेला नाही!';renderLog();update();toast('रिपोर्ट रीसेट झाला.')};
+$('share').onclick=async()=>{const t=report();if(navigator.share){try{await navigator.share({title:'खड्डा! धक्का रिपोर्ट',text:t})}catch(e){}}else{await navigator.clipboard.writeText(t);toast('रिपोर्ट कॉपी झाला.')}};
+$('export').onclick=async()=>{try{await navigator.clipboard.writeText(report());toast('रिपोर्ट कॉपी झाला!')}catch(e){toast(report())}};
+update();
+</script>
+</body></html>
