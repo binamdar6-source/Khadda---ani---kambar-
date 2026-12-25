@@ -185,9 +185,9 @@ async function startImpactSensor() {
       return;
     }
   }
-const a = event.acceleration;
+
   window.addEventListener("devicemotion", function(event) {
-    const a = event.accelerationIncludingGravity;
+    acceleration
     if (!a || a.x === null || a.y === null || a.z === null) return;
 
     const magnitude = Math.sqrt(
