@@ -185,7 +185,7 @@ async function startImpactSensor() {
       return;
     }
   }
-
+const a = event.acceleration;
   window.addEventListener("devicemotion", function(event) {
     const a = event.accelerationIncludingGravity;
     if (!a || a.x === null || a.y === null || a.z === null) return;
